@@ -1,0 +1,17 @@
+name: APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: unzip -o FerasTV.zip && gradle -p FerasTV assembleDebug
+      - run: cp FerasTV/app/build/outputs/apk/debug/app-debug.apk FerasTV.apk && gh release create apk-${{ github.run_number }} FerasTV.apk --title FerasTV --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
